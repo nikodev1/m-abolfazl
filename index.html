@@ -50,14 +50,20 @@
   .stats { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
   .stat { background:#fff; border:1px solid #dbe4f0; border-radius:12px; padding:9px 16px; font-size:15px; }
   .stat b { color:#1e40af; font-size:19px; }
-  .export-row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
-  .export-row .lbl { font-weight:700; color:#334155; }
   .btn-pdf { background:#b91c1c; }
   .btn-pdf:hover { background:#991b1b; }
-  .btn-women { background:#be185d; }
-  .btn-women:hover { background:#9d174d; }
-  .btn-men { background:#0f766e; }
-  .btn-men:hover { background:#115e59; }
+  .btn-excel:hover { background:#075985; }
+  /* منوی کوچیک خروجی زیر هر دکمه */
+  .export-wrap { position:relative; display:inline-block; }
+  .export-menu { display:none; position:absolute; top:calc(100% + 6px); right:0; z-index:60;
+    min-width:158px; padding:6px; background:#fff; border:1px solid #dbe4f0;
+    border-radius:12px; box-shadow:0 8px 22px rgba(23,38,59,.16); }
+  .export-menu.show { display:block; }
+  .export-menu button { display:flex; align-items:center; gap:8px; width:100%;
+    padding:9px 12px; border:none; border-radius:8px; background:none; cursor:pointer;
+    font-family:inherit; font-size:15px; font-weight:700; color:#17263b; text-align:right; }
+  .export-menu button:hover { background:#eff6ff; color:#1e40af; }
+  .export-menu button:active { background:#dbeafe; }
   .modal-overlay { display:none; position:fixed; inset:0; background:rgba(15,23,42,.48); align-items:center; justify-content:center; z-index:100; padding:15px; }
   .modal-overlay.show { display:flex; }
   .modal { background:#fff; border:1px solid #dbe4f0; padding:22px 24px; border-radius:18px; width:min(680px,100%); max-width:100%; text-align:right; max-height:96vh; overflow:hidden; }
@@ -97,7 +103,22 @@
       <button class="btn btn-ghost" id="connectBtn" onclick="connectExisting()">اتصال به فایل اکسل</button>
       <button class="btn btn-ghost" onclick="document.getElementById('excelAddFile').click()">افزودن فایل اکسل</button>
       <input type="file" id="excelAddFile" accept=".xlsx" hidden onchange="addFromExcelFile(event)">
-      <button class="btn btn-excel" onclick="exportExcel()">خروجی اکسل</button>
+      <span class="export-wrap">
+        <button class="btn btn-pdf" id="pdfMenuBtn" aria-haspopup="true" aria-expanded="false" onclick="toggleExportMenu('pdfMenu', this, event)">📄 خروجی PDF ▾</button>
+        <span class="export-menu" id="pdfMenu" role="menu">
+          <button role="menuitem" onclick="exportPdfGender('women')">👩 زن‌ها</button>
+          <button role="menuitem" onclick="exportPdfGender('men')">👨 مردها</button>
+          <button role="menuitem" onclick="exportPdfAll()">👥 همه</button>
+        </span>
+      </span>
+      <span class="export-wrap">
+        <button class="btn btn-excel" id="excelMenuBtn" aria-haspopup="true" aria-expanded="false" onclick="toggleExportMenu('excelMenu', this, event)">📊 خروجی اکسل ▾</button>
+        <span class="export-menu" id="excelMenu" role="menu">
+          <button role="menuitem" onclick="exportExcelGender('women')">👩 زن‌ها</button>
+          <button role="menuitem" onclick="exportExcelGender('men')">👨 مردها</button>
+          <button role="menuitem" onclick="exportExcel()">👥 همه</button>
+        </span>
+      </span>
       <button class="btn btn-save" id="saveNowBtn" onclick="saveNow()">💾 ذخیره</button>
       <button class="btn" onclick="openModal()">+ افزودن</button>
       <button class="btn btn-ghost" onclick="logout()">خروج</button>
@@ -111,14 +132,6 @@
 
   <div class="stats" id="statsLine"></div>
 
-  <div class="export-row">
-    <span class="lbl">خروجی:</span>
-    <button class="btn btn-pdf" onclick="exportPdfAll()" title="فایل PDF اندازه A4 برای چاپ؛ هر صفحه ۲۱ نفر">📄 PDF همه</button>
-    <button class="btn btn-women" onclick="exportPdfGender('women')" title="فایل PDF اندازه A4 فقط زن‌ها؛ هر صفحه ۲۱ نفر">📄 PDF زن‌ها</button>
-    <button class="btn btn-men" onclick="exportPdfGender('men')" title="فایل PDF اندازه A4 فقط مردها؛ هر صفحه ۲۱ نفر">📄 PDF مردها</button>
-    <button class="btn btn-women" onclick="exportExcelGender('women')" title="فایل اکسل فقط زن‌ها">اکسل زن‌ها</button>
-    <button class="btn btn-men" onclick="exportExcelGender('men')" title="فایل اکسل فقط مردها">اکسل مردها</button>
-  </div>
 
   <div class="search-row">
     <input type="search" id="searchInput" placeholder="🔎 جستجو: نام، کد ملی یا شماره تلفن…" oninput="renderTable()">
@@ -995,6 +1008,25 @@ function parseCsvUsers(text) {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
+  /* منوی کوچیک زیر دکمه‌های خروجی: کلیک روی دکمه باز/بسته‌اش می‌کند،
+     کلیک بیرون منو یا Esc می‌بندد و بعد از انتخاب هم بسته می‌شود. */
+  function closeExportMenus() {
+    document.querySelectorAll(".export-menu.show").forEach(m => m.classList.remove("show"));
+    document.querySelectorAll("[aria-expanded]").forEach(b => b.setAttribute("aria-expanded", "false"));
+  }
+  function toggleExportMenu(id, btn, ev) {
+    ev.stopPropagation();
+    const menu = document.getElementById(id);
+    const wasOpen = menu.classList.contains("show");
+    closeExportMenus();
+    if (!wasOpen) { menu.classList.add("show"); btn.setAttribute("aria-expanded", "true"); }
+  }
+  document.addEventListener("click", e => {
+    if (!e.target.closest(".export-wrap")) closeExportMenus();
+    else if (e.target.closest(".export-menu")) closeExportMenus();
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeExportMenus(); });
+
   function exportExcel() {
     downloadBlob(new Blob([buildXlsx(users)], { type: XLSX_MIME }), "users.xlsx");
   }
