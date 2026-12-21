@@ -106,16 +106,16 @@
       <span class="export-wrap">
         <button class="btn btn-pdf" id="pdfMenuBtn" aria-haspopup="true" aria-expanded="false" onclick="toggleExportMenu('pdfMenu', this, event)">📄 خروجی PDF ▾</button>
         <span class="export-menu" id="pdfMenu" role="menu">
-          <button role="menuitem" onclick="exportPdfGender('women')">👩 زن‌ها</button>
-          <button role="menuitem" onclick="exportPdfGender('men')">👨 مردها</button>
+          <button role="menuitem" onclick="exportPdfGender('women')">♀️ زن‌ها</button>
+          <button role="menuitem" onclick="exportPdfGender('men')">♂️ مردها</button>
           <button role="menuitem" onclick="exportPdfAll()">👥 همه</button>
         </span>
       </span>
       <span class="export-wrap">
         <button class="btn btn-excel" id="excelMenuBtn" aria-haspopup="true" aria-expanded="false" onclick="toggleExportMenu('excelMenu', this, event)">📊 خروجی اکسل ▾</button>
         <span class="export-menu" id="excelMenu" role="menu">
-          <button role="menuitem" onclick="exportExcelGender('women')">👩 زن‌ها</button>
-          <button role="menuitem" onclick="exportExcelGender('men')">👨 مردها</button>
+          <button role="menuitem" onclick="exportExcelGender('women')">♀️ زن‌ها</button>
+          <button role="menuitem" onclick="exportExcelGender('men')">♂️ مردها</button>
           <button role="menuitem" onclick="exportExcel()">👥 همه</button>
         </span>
       </span>
@@ -993,8 +993,8 @@ function parseCsvUsers(text) {
     const unknown = users.length - women - men;
     el.innerHTML =
       `<span class="stat">👥 تعداد کل: <b>${faNum(users.length)}</b> نفر</span>` +
-      `<span class="stat">👩 زن‌ها: <b>${faNum(women)}</b> نفر</span>` +
-      `<span class="stat">👨 مردها: <b>${faNum(men)}</b> نفر</span>` +
+      `<span class="stat">♀️ زن‌ها: <b>${faNum(women)}</b> نفر</span>` +
+      `<span class="stat">♂️ مردها: <b>${faNum(men)}</b> نفر</span>` +
       (unknown ? `<span class="stat">❔ جنسیت نامشخص: <b>${faNum(unknown)}</b> نفر</span>` : "");
   }
 
